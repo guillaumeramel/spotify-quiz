@@ -82,25 +82,30 @@ function targetsFor(track, kind) {
   return [track.title];
 }
 
-// ===== Récupération pochette + extrait (iTunes, sans clé API) =====
+// ===== Récupération pochette + extrait (iTunes via JSONP, sans clé API) =====
+function itunesSearch(term) {
+  return new Promise((resolve) => {
+    const cb = 'itunesCb' + Math.random().toString(36).slice(2);
+    const script = document.createElement('script');
+    const cleanup = () => { delete window[cb]; script.remove(); };
+    window[cb] = (data) => { cleanup(); resolve(data); };
+    script.src = 'https://itunes.apple.com/search?term=' +
+      encodeURIComponent(term) + '&media=music&entity=song&limit=5&callback=' + cb;
+    script.onerror = () => { cleanup(); resolve(null); };
+    document.body.appendChild(script);
+    setTimeout(() => { cleanup(); resolve(null); }, 8000);
+  });
+}
+
 async function fetchAudioInfo(track) {
-  const query = encodeURIComponent(`${track.artist.split(',')[0]} ${track.title}`);
-  const url = `https://itunes.apple.com/search?term=${query}&media=music&entity=song&limit=5`;
-  try {
-    const res = await fetch(url);
-    const data = await res.json();
-    const results = data.results || [];
-    // on cherche le meilleur appariement sur le titre
-    const best =
-      results.find(r => matches(r.trackName, [track.title])) || results[0];
-    if (best) {
-      return {
-        preview: best.previewUrl || null,
-        cover: (best.artworkUrl100 || '').replace('100x100', '600x600') || null
-      };
-    }
-  } catch (e) { /* réseau indisponible */ }
-  return { preview: null, cover: null };
+  const data = await itunesSearch(`${track.artist.split(',')[0]} ${track.title}`);
+  const results = (data && data.results) || [];
+  const best = results.find(r => matches(r.trackName, [track.title])) || results[0];
+  if (!best) return { preview: null, cover: null };
+  return {
+    preview: best.previewUrl || null,
+    cover: (best.artworkUrl100 || '').replace('100x100', '600x600') || null
+  };
 }
 
 // ===== Jeu =====
@@ -218,3 +223,4 @@ $('skip-btn').addEventListener('click', nextTrack);
 $('answer').addEventListener('keydown', e => {
   if (e.key === 'Enter') validate();
 });
+$('cover').addEventListener('click', () => player.play().catch(() => {}));
