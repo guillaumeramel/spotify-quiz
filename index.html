@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blind Test 💫</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Blind Test</h1>
+  <div id="score-box">Score : <span id="score">0</span></div>
+</header>
+
+<main>
+  <div id="start-screen">
+    <p>Trouve le <strong>titre</strong> (1 pt), l'<strong>artiste</strong> (1 pt), ou les deux (3 pts) !</p>
+    <p>4 minutes, 30 secondes par extrait.</p>
+    <button id="start-btn">▶ Commencer la partie</button>
+  </div>
+
+  <div id="game-screen" class="hidden">
+    <div class="timers">
+      <span>Extrait : <span id="track-timer">30</span>s</span>
+      <span>Partie : <span id="game-timer">4:00</span></span>
+    </div>
+    <img id="cover" src="" alt="Pochette">
+    <input type="text" id="answer" placeholder="Titre et/ou artiste..." autocomplete="off">
+    <div class="buttons">
+      <button id="submit-btn">Valider</button>
+      <button id="skip-btn">Passer</button>
+    </div>
+    <div id="feedback"></div>
+    <audio id="player" preload="auto"></audio>
+  </div>
+
+  <div id="end-screen" class="hidden">
+    <h2>Partie terminée 🎉</h2>
+    <p>Score final : <span id="final-score">0</span> points</p>
+    <p><span id="found-count">0</span> titres trouvés sur <span id="played-count">0</span></p>
+    <button id="restart-btn">↻ Rejouer</button>
+  </div>
+</main>
+
+<script src="game.js"></script>
+</body>
+</html>
