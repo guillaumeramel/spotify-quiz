@@ -1,0 +1,38 @@
+name: Mettre à jour tracks.json
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'fetch-playlist.js'
+      - '.github/workflows/update-tracks.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * 1'   # chaque lundi à 6h
+
+permissions:
+  contents: write
+
+jobs:
+  update-tracks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Récupérer la playlist Spotify
+        env:
+          SPOTIFY_CLIENT_ID: 45ee2dbffcba4c0b8a1bb60c177720bf
+          SPOTIFY_CLIENT_SECRET: 912c2bf046fe46be962824f931c9ba43
+        run: node fetch-playlist.js
+
+      - name: Commit et push de tracks.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add tracks.json
+          git diff --cached --quiet || git commit -m "Mise à jour de tracks.json depuis Spotify"
+          git push
